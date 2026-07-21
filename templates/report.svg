@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="{{.Width}}"
+     height="{{.Height}}"
+     viewBox="0 0 {{.Width}} {{.Height}}">
+  <rect width="{{.Width}}" height="{{.Height}}" fill="#f4f7fb"/>
+  <rect x="24" y="24" width="{{sub .Width 48}}" height="{{sub .Height 48}}" rx="18" fill="#ffffff"/>
+
+  <text x="{{.Layout.PaddingX}}" y="66" font-size="28" font-weight="bold" fill="#172033">
+    {{index .Data "Title"}}
+  </text>
+  <text x="{{.Layout.PaddingX}}" y="91" font-size="14" fill="#667085">
+    {{default "Generated report" (index .Data "Subtitle")}}
+  </text>
+
+  <rect x="{{.Layout.PaddingX}}" y="{{.Layout.Top}}"
+        width="{{sub .Width (mul .Layout.PaddingX 2)}}" height="{{.Layout.HeaderHeight}}"
+        rx="8" fill="#172033"/>
+
+  {{range .Headers}}
+  <text x="{{.TextX}}" y="{{.TextY}}" text-anchor="{{.Anchor}}"
+        font-size="16" font-weight="bold" fill="#ffffff">{{.Text}}</text>
+  {{end}}
+
+  {{range .Rows}}
+  <rect x="{{$.Layout.PaddingX}}" y="{{.Y}}"
+        width="{{sub $.Width (mul $.Layout.PaddingX 2)}}" height="{{.Height}}"
+        fill="{{if even .Index}}#ffffff{{else}}#f8fafc{{end}}"/>
+  <line x1="{{$.Layout.PaddingX}}" y1="{{add .Y .Height}}"
+        x2="{{sub $.Width $.Layout.PaddingX}}" y2="{{add .Y .Height}}"
+        stroke="#e4e7ec" stroke-width="1"/>
+    {{range .Cells}}
+    <text x="{{.TextX}}" y="{{.TextY}}" text-anchor="{{.Anchor}}"
+          font-size="16" fill="#344054">{{.Text}}</text>
+    {{end}}
+  {{end}}
+</svg>
