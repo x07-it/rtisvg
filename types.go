@@ -179,6 +179,9 @@ type CellData struct {
 	ColumnIndex int
 	ColumnName  string
 	Text        string
+	Lines       []string
+	LineYs      []float64
+	LineHeight  float64
 	Raw         any
 	Align       Align
 	Anchor      string
@@ -189,4 +192,6 @@ type CellData struct {
 	Height float64
 	TextX  float64
 	TextY  float64
+	// CenterY vertically centers single-line cells (e.g. row number).
+	CenterY float64
 }

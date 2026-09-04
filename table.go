@@ -11,7 +11,12 @@ func buildTemplateData(query queryResult, req Request, layout Layout) (TemplateD
 		return TemplateData{}, err
 	}
 
-	height := layout.Top + layout.HeaderHeight + float64(len(query.rows))*layout.RowHeight + layout.Bottom
+	measured := measureRows(query, columns, layout)
+	totalRowH := 0.0
+	for _, row := range measured {
+		totalRowH += row.height
+	}
+	height := layout.Top + layout.HeaderHeight + totalRowH + layout.Bottom
 	data := TemplateData{
 		Width:    layout.Width,
 		Height:   height,
@@ -44,13 +49,13 @@ func buildTemplateData(query queryResult, req Request, layout Layout) (TemplateD
 
 	data.Rows = make([]RowData, len(query.rows))
 	for rowIndex, values := range query.rows {
-		y := layout.Top + layout.HeaderHeight + float64(rowIndex)*layout.RowHeight
+		mrow := measured[rowIndex]
 		row := RowData{
 			Index:   rowIndex,
 			Number:  rowIndex + 1,
-			Y:       y,
-			Height:  layout.RowHeight,
-			CenterY: y + layout.RowHeight/2,
+			Y:       mrow.y,
+			Height:  mrow.height,
+			CenterY: mrow.y + mrow.height/2,
 			Cells:   make([]CellData, len(columns)),
 		}
 
@@ -67,20 +72,25 @@ func buildTemplateData(query queryResult, req Request, layout Layout) (TemplateD
 			if err != nil {
 				return TemplateData{}, fmt.Errorf("rtisvg: format row %d column %q: %w", rowIndex+1, col.Name, err)
 			}
+			mc := mrow.cells[colIndex]
 			row.Cells[colIndex] = CellData{
 				RowIndex:    rowIndex,
 				ColumnIndex: colIndex,
 				ColumnName:  col.Name,
 				Text:        text,
+				Lines:       mc.lines,
+				LineYs:      mc.lineYs,
+				LineHeight:  mc.lineHeight,
 				Raw:         value,
 				Align:       col.Align,
 				Anchor:      col.Anchor,
 				X:           col.X,
-				Y:           y,
+				Y:           mrow.y,
 				Width:       col.Width,
-				Height:      layout.RowHeight,
-				TextX:       textX(col, layout.CellPadding),
-				TextY:       y + layout.RowHeight*0.66,
+				Height:      mrow.height,
+				TextX:       mc.textX,
+				TextY:       mc.firstLineY,
+				CenterY:     mc.centerY,
 			}
 		}
 		data.Rows[rowIndex] = row
