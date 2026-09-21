@@ -63,3 +63,41 @@ func TestMeasureRowsIncreasesHeightForWrappedLabel(t *testing.T) {
 		t.Fatalf("label should wrap: %v", measured[0].cells[1].lines)
 	}
 }
+
+func TestWrapTextExplicitNewline(t *testing.T) {
+	lines := wrapText("строка 1\nочень длинная строка 2 с продолжением для переноса по ширине", 80, tableFontSize)
+	if len(lines) < 2 {
+		t.Fatalf("expected wrapped lines after explicit newline, got %v", lines)
+	}
+}
+
+func TestMeasureRowsCellLinesStayInsideRow(t *testing.T) {
+	layout := Layout{
+		Width: 768, PaddingX: 32, Top: 72, HeaderHeight: 44, RowHeight: 40, Bottom: 32, CellPadding: 14,
+	}
+	columns := []ColumnData{
+		{Index: 0, Name: "no", Width: 44, X: 32, Align: AlignCenter, Anchor: "middle"},
+		{Index: 1, Name: "title", Width: 200, X: 76, Align: AlignLeft, Anchor: "start"},
+		{Index: 2, Name: "sport", Width: 200, X: 276, Align: AlignLeft, Anchor: "start"},
+	}
+	longTitle := "Кубок России по спорту глухих, велосипедный спорт - маунтинбайк"
+	query := queryResult{
+		columnNames: []string{"no", "title", "sport"},
+		rows:        [][]any{{"1", longTitle, "Спорт глухих, велоспорт"}},
+	}
+	measured := measureRows(query, columns, layout)
+	row := measured[0]
+	rowBottom := row.y + row.height
+	for _, cell := range row.cells {
+		if len(cell.lineYs) == 0 {
+			continue
+		}
+		lastY := cell.lineYs[len(cell.lineYs)-1]
+		if lastY > rowBottom {
+			t.Fatalf("line baseline %.2f below row bottom %.2f", lastY, rowBottom)
+		}
+	}
+	if row.height < float64(len(row.cells[1].lines))*tableLineHeight+2*layout.CellPadding {
+		t.Fatalf("row height too small for wrapped title: h=%v lines=%d", row.height, len(row.cells[1].lines))
+	}
+}

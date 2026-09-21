@@ -71,8 +71,7 @@ func measureRows(query queryResult, columns []ColumnData, layout Layout) []measu
 		if rowH < minRowH {
 			rowH = minRowH
 		}
-		textBlockH := float64(maxLines) * tableLineHeight
-		textTop := y + (rowH-textBlockH)/2
+		textTop := y + vPad
 		for i := range cells {
 			lineYs := make([]float64, len(cells[i].lines))
 			for j := range cells[i].lines {
@@ -119,10 +118,24 @@ func textWidth(s string, fontSize float64) float64 {
 }
 
 func wrapText(text string, maxWidth, fontSize float64) []string {
+	text = strings.ReplaceAll(text, "\r\n", "\n")
 	text = strings.TrimSpace(text)
 	if text == "" {
 		return nil
 	}
+	var lines []string
+	for _, para := range strings.Split(text, "\n") {
+		para = strings.TrimSpace(para)
+		if para == "" {
+			lines = append(lines, "")
+			continue
+		}
+		lines = append(lines, wrapParagraph(para, maxWidth, fontSize)...)
+	}
+	return lines
+}
+
+func wrapParagraph(text string, maxWidth, fontSize float64) []string {
 	words := strings.Fields(text)
 	if len(words) == 0 {
 		return []string{text}
