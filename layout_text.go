@@ -189,3 +189,12 @@ func wrapParagraph(text string, maxWidth, fontSize float64) []string {
 	flush()
 	return lines
 }
+
+func columnIndex(names []string, want string) int {
+	for i, n := range names {
+		if n == want {
+			return i
+		}
+	}
+	return -1
+}
