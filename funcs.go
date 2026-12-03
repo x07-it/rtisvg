@@ -75,6 +75,9 @@ func resultsRowFill(row RowData, data map[string]any) string {
 			return dataColor(data, "color_draw", "#fff2cc")
 		}
 	}
+	if isResultsSecondaryRow(row) {
+		return dataColor(data, "color_row_secondary", "#ffffff")
+	}
 	return dataColor(data, "color_row_normal", "#eef1f4")
 }
 

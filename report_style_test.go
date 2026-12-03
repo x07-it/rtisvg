@@ -37,6 +37,11 @@ func TestResultsRowFillCustomColors(t *testing.T) {
 	if resultsRowFill(row, data) != "#aabbcc" {
 		t.Fatalf("custom row: %q", resultsRowFill(row, data))
 	}
+	row.Cells[0].Text = "Дом/выезд"
+	data["color_row_secondary"] = "#ddeeff"
+	if resultsRowFill(row, data) != "#ddeeff" {
+		t.Fatalf("secondary block: %q", resultsRowFill(row, data))
+	}
 }
 
 func TestMeasureRowsNoExtraGapBeforeHomeAway(t *testing.T) {
